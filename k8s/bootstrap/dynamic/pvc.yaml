@@ -1,0 +1,12 @@
+# Apply only after replacing REPLACE_WITH_VERIFIED_STORAGECLASS.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: board-app-sqlite
+  namespace: board-app
+spec:
+  storageClassName: REPLACE_WITH_VERIFIED_STORAGECLASS
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

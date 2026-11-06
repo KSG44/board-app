@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: board-app-config
+data:
+  DATABASE_PATH: /data/db.sqlite3
+  DJANGO_ALLOWED_HOSTS: board-app.test,localhost,127.0.0.1,backend,frontend

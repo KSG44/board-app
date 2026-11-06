@@ -1,0 +1,10 @@
+{
+  "apiVersion": "kustomize.config.k8s.io/v1beta1",
+  "kind": "Kustomization",
+  "namespace": "board-app",
+  "resources": ["backend.yaml", "frontend.yaml", "config.yaml", "ingress.yaml"],
+  "images": [
+    {"name": "board-app-backend", "newName": "gon22/board-app-backend", "newTag": "unconfigured"},
+    {"name": "board-app-frontend", "newName": "gon22/board-app-frontend", "newTag": "unconfigured"}
+  ]
+}

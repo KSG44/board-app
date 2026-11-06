@@ -1,0 +1,8 @@
+{
+  "version": "v3.4.13",
+  "commit": "83ad9cd88fa03ec152b267b371e03ad670c4dd81",
+  "installGitBlob": "1631a5d5117cb244d4563fd22ab9d508edc5a133",
+  "installSha256": "2904fe432572425803e6519d59ded69f79ce0b1da38c4952c5989b83051bb445",
+  "checkedOn": "2026-11-06",
+  "kubernetes129Validated": false
+}

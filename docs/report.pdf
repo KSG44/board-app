@@ -1,0 +1,200 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 4 /Kids [6 0 R 8 0 R 10 0 R 12 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 4156 >>
+stream
+BT /F2 8 Tf 48 813 Td (IMPLEMENTATION DRAFT - LIVE DEPLOYMENT NOT VERIFIED) Tj ET
+BT /F2 16 Tf 48 775 Td (Cloud Computing Final Project: Board App) Tj ET
+BT /F1 10 Tf 48 744 Td (Status: implementation draft, not a completed deployment report.) Tj ET
+BT /F1 10 Tf 48 720 Td (Repository: https://github.com/KSG44/board-app) Tj ET
+BT /F1 10 Tf 48 696 Td (Images: gon22/board-app-frontend and gon22/board-app-backend \(public publication planned\).) Tj ET
+BT /F2 12 Tf 48 672 Td (1. Goal and assessment) Tj ET
+BT /F1 10 Tf 48 645 Td (The project provides a board CRUD application \(70 points\) and a GitHub Actions plus Argo CD) Tj ET
+BT /F1 10 Tf 48 631 Td (delivery pipeline \(30 points\). Monitoring, serverless functions, authentication, UI redesign) Tj ET
+BT /F1 10 Tf 48 617 Td (and database migration are excluded.) Tj ET
+BT /F2 12 Tf 48 593 Td (2. Application and architecture) Tj ET
+BT /F1 10 Tf 48 566 Td (The existing application is reused: Python 3.12, Django 5.2.17, Gunicorn 26.2.0, SQLite,) Tj ET
+BT /F1 10 Tf 48 552 Td (static HTML/CSS/JavaScript and NGINX. There are no Node build tools, Django REST Framework or) Tj ET
+BT /F1 10 Tf 48 538 Td (CORS dependencies.) Tj ET
+BT /F1 10 Tf 48 514 Td (Request path: Windows browser -> SSH tunnel -> existing NGINX Ingress -> frontend ClusterIP:80) Tj ET
+BT /F1 10 Tf 48 500 Td (-> frontend NGINX -> backend ClusterIP:8000 -> Django/Gunicorn -> SQLite PVC.) Tj ET
+BT /F1 10 Tf 48 476 Td (Frontend and backend use separate Deployments in namespace board-app. The backend has one) Tj ET
+BT /F1 10 Tf 48 462 Td (replica, the Recreate strategy and one Gunicorn worker. Recreate intentionally introduces a) Tj ET
+BT /F1 10 Tf 48 448 Td (short outage rather than overlapping application instances during normal updates. The control-) Tj ET
+BT /F1 10 Tf 48 434 Td (plane NoSchedule taint is retained.) Tj ET
+BT /F1 10 Tf 48 410 Td (All API requests remain same-origin. The frontend forwards the original Host including the) Tj ET
+BT /F1 10 Tf 48 396 Td (port. Django CSRF protection, cookie/token handling, input validation and textContent) Tj ET
+BT /F1 10 Tf 48 382 Td (rendering are retained. The API and data model are unchanged. The process health endpoint does) Tj ET
+BT /F1 10 Tf 48 368 Td (not prove database availability; CRUD tests provide that evidence.) Tj ET
+BT /F2 12 Tf 48 344 Td (3. Storage and configuration) Tj ET
+BT /F1 10 Tf 48 317 Td (The PVC mounts the entire /data directory, including SQLite journal files. The backend runs as) Tj ET
+BT /F1 10 Tf 48 303 Td (UID/GID 10001 with fsGroup 10001. A storage-check Pod performs a real SQLite transaction in a) Tj ET
+BT /F1 10 Tf 48 289 Td (disposable subdirectory before application deployment.) Tj ET
+BT /F1 10 Tf 48 265 Td (An existing dynamic StorageClass is reused only after provisioning, mounting and writing) Tj ET
+BT /F1 10 Tf 48 251 Td (succeed. Otherwise a static Local PV is prepared on a verified Worker: 1Gi, ReadWriteOnce,) Tj ET
+BT /F1 10 Tf 48 237 Td (Retain, nodeAffinity and WaitForFirstConsumer. Local data does not automatically move to) Tj ET
+BT /F1 10 Tf 48 223 Td (another node after node failure. A capacity declaration does not enforce a directory quota.) Tj ET
+BT /F1 10 Tf 48 199 Td (Namespace, PVC, PV and StorageClass are bootstrapped separately from the Argo-managed) Tj ET
+BT /F1 10 Tf 48 185 Td (application. The Django key is generated in memory and supplied to kubectl through stdin. It) Tj ET
+BT /F1 10 Tf 48 171 Td (is neither stored in Git nor printed. Existing keys are not silently rotated.) Tj ET
+BT /F2 12 Tf 48 147 Td (4. CI and image promotion) Tj ET
+BT /F1 10 Tf 48 120 Td (The main push pipeline uses three jobs: test, build-push and update-manifests. Tests run) Tj ET
+BT /F1 10 Tf 48 106 Td (before image publication. Frontend and backend images use the same full source SHA tag: sha-S.) Tj ET
+BT /F1 10 Tf 48 92 Td (Both publications must succeed before a single bot commit updates both image tags.) Tj ET
+BT /F1 10 Tf 48 68 Td (The registry owner is gon22. DOCKERHUB_USERNAME is a GitHub Variable and DOCKERHUB_TOKEN is a) Tj ET
+BT /F1 8 Tf 48 30 Td (Board App | 2026-11-06 | Page 1 of 4) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 4655 >>
+stream
+BT /F2 8 Tf 48 813 Td (IMPLEMENTATION DRAFT - LIVE DEPLOYMENT NOT VERIFIED) Tj ET
+BT /F1 10 Tf 48 775 Td (Secret with read/write permission. GitHub supplies GITHUB_TOKEN. Only the promotion job has) Tj ET
+BT /F1 10 Tf 48 761 Td (contents:write. VM SSH keys, kubeconfig and Argo credentials are not required by CI.) Tj ET
+BT /F1 10 Tf 48 737 Td (The user confirmed that the Variable and Secret are registered. Their values were not read.) Tj ET
+BT /F1 10 Tf 48 723 Td (This local phase performs no GitHub push, registry publication or remote configuration) Tj ET
+BT /F1 10 Tf 48 709 Td (changes.) Tj ET
+BT /F1 10 Tf 48 685 Td (Actions are pinned to verified commit SHAs. Runs are serialized. A newer source or deployment) Tj ET
+BT /F1 10 Tf 48 671 Td (change prevents an older run from promoting. A manual tag-only rollback made during a build is) Tj ET
+BT /F1 10 Tf 48 657 Td (also preserved. Push conflicts fail without force-pushing. Existing SHA images are reused.) Tj ET
+BT /F1 10 Tf 48 643 Td (Registry-side immutable tag protection is recommended.) Tj ET
+BT /F1 10 Tf 48 619 Td (GITHUB_TOKEN pushes do not trigger another push workflow. Path filters additionally skip) Tj ET
+BT /F1 10 Tf 48 605 Td (deployment/document-only image rebuilds. Source commit S and deployment bot commit M are) Tj ET
+BT /F1 10 Tf 48 591 Td (distinct: S -> image sha-S -> commit M -> Argo revision M -> Pod imageID.) Tj ET
+BT /F2 12 Tf 48 567 Td (5. CD and version constraints) Tj ET
+BT /F1 10 Tf 48 540 Td (Argo CD watches main at k8s/app. It uses automatic sync, self-healing, pruning disabled and) Tj ET
+BT /F1 10 Tf 48 526 Td (three bounded retries. An AppProject restricts the repository, destination namespace and) Tj ET
+BT /F1 10 Tf 48 512 Td (application resource kinds. Persistent storage and installation resources are outside that) Tj ET
+BT /F1 10 Tf 48 498 Td (application.) Tj ET
+BT /F1 10 Tf 48 474 Td (The pinned non-HA installation candidate is Argo CD v3.4.13 at commit) Tj ET
+BT /F1 10 Tf 48 460 Td (83ad9cd88fa03ec152b267b371e03ad670c4dd81. Its official upstream installation file and the) Tj ET
+BT /F1 10 Tf 48 446 Td (local resource/polling patches were rendered offline. Resource requests are initial estimates,) Tj ET
+BT /F1 10 Tf 48 432 Td (not a guarantee of adequate VM capacity.) Tj ET
+BT /F1 10 Tf 48 408 Td (Kubernetes 1.29 is end-of-life and is outside this Argo CD series' official tested-version) Tj ET
+BT /F1 10 Tf 48 394 Td (matrix. Compatibility remains unverified. Server dry-run, all Argo components, reconciliation) Tj ET
+BT /F1 10 Tf 48 380 Td (and real CRUD must pass on the VM cluster. Failure stops the installation stage; no unapproved) Tj ET
+BT /F1 10 Tf 48 366 Td (downgrade, cluster reset or infrastructure reinstall is performed.) Tj ET
+BT /F1 10 Tf 48 342 Td (The Argo UI is reached with a VM-local port-forward plus a Windows SSH tunnel. Git polling is) Tj ET
+BT /F1 10 Tf 48 328 Td (30 seconds plus up to 10 seconds jitter; total deployment latency can be longer. No public) Tj ET
+BT /F1 10 Tf 48 314 Td (webhook or extra LoadBalancer is required.) Tj ET
+BT /F2 12 Tf 48 290 Td (6. Verification available at implementation time) Tj ET
+BT /F1 10 Tf 48 263 Td (The existing Django test suite passes all 11 tests. Django system checks and the migration) Tj ET
+BT /F1 10 Tf 48 249 Td (drift check pass. The helpers and actual promotion shell have 14 standard-library regression) Tj ET
+BT /F1 10 Tf 48 235 Td (tests using mocks or disposable local Git repositories. They cover pair promotion, retries,) Tj ET
+BT /F1 10 Tf 48 221 Td (newer source, documentation-only changes, manual rollback preservation and rejected pushes.) Tj ET
+BT /F1 10 Tf 48 207 Td (The application manifests render with Kustomize. YAML and workflow shell syntax are checked) Tj ET
+BT /F1 10 Tf 48 193 Td (locally. Compose configuration validation passes with Compose v5.5.1.) Tj ET
+BT /F1 10 Tf 48 169 Td (The official Argo installation blob matches Git object) Tj ET
+BT /F1 10 Tf 48 155 Td (1631a5d5117cb244d4563fd22ab9d508edc5a133. Its SHA256 is) Tj ET
+BT /F1 10 Tf 48 141 Td (2904fe432572425803e6519d59ded69f79ce0b1da38c4952c5989b83051bb445. The installation with local) Tj ET
+BT /F1 10 Tf 48 127 Td (patches renders offline.) Tj ET
+BT /F1 10 Tf 48 103 Td (Local Semgrep rules check CSRF exemptions, eval, innerHTML assignment, subprocess shell) Tj ET
+BT /F1 10 Tf 48 89 Td (execution and DEBUG=True. This limited scan is not a complete security audit.) Tj ET
+BT /F1 10 Tf 48 65 Td (Docker socket access is unavailable in the implementation environment. The VirtualBox cluster) Tj ET
+BT /F1 8 Tf 48 30 Td (Board App | 2026-11-06 | Page 2 of 4) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 4182 >>
+stream
+BT /F2 8 Tf 48 813 Td (IMPLEMENTATION DRAFT - LIVE DEPLOYMENT NOT VERIFIED) Tj ET
+BT /F1 10 Tf 48 775 Td (is powered off; this local phase deliberately makes no VM connections or cluster API calls.) Tj ET
+BT /F1 10 Tf 48 761 Td (GitHub repository visibility and action release SHAs were read through the connected GitHub) Tj ET
+BT /F1 10 Tf 48 747 Td (tool in the previous implementation phase. Docker image builds, image publication, live) Tj ET
+BT /F1 10 Tf 48 733 Td (Actions runs, VM storage/network behavior, Argo installation, real browser CRUD and end-to-end) Tj ET
+BT /F1 10 Tf 48 719 Td (delivery are NOT verified in this report.) Tj ET
+BT /F1 10 Tf 48 695 Td (The base Python and NGINX image references remain moving tags. Their digests must be recorded) Tj ET
+BT /F1 10 Tf 48 681 Td (and pinned when registry access is available, before reproducibility is claimed. No unverified) Tj ET
+BT /F1 10 Tf 48 667 Td (digest has been invented.) Tj ET
+BT /F2 12 Tf 48 643 Td (7. Evidence to add after VM verification) Tj ET
+BT /F1 10 Tf 48 616 Td (- Verified node versions, memory, disk and architecture; selected IngressClass.) Tj ET
+BT /F1 10 Tf 48 602 Td (- StorageClass/provisioner or Local PV Worker and ownership; successful PVC write check.) Tj ET
+BT /F1 10 Tf 48 588 Td (- Browser CRUD and CSRF results through the Ingress.) Tj ET
+BT /F1 10 Tf 48 574 Td (- Persistence after backend Pod replacement and after VM restart.) Tj ET
+BT /F1 10 Tf 48 560 Td (- Source commit S, two Docker Hub sha-S tags, Actions run URL and bot commit M.) Tj ET
+BT /F1 10 Tf 48 546 Td (- Argo Synced/Healthy at M and actual Pod imageIDs.) Tj ET
+BT /F1 10 Tf 48 532 Td (- Measured CI time, synchronization delay and Recreate interruption.) Tj ET
+BT /F1 10 Tf 48 518 Td (- Successful Git-based rollback and SQLite backup integrity check.) Tj ET
+BT /F1 10 Tf 48 494 Td (These are pending evidence fields, not successful deployment claims. Screenshots must exclude) Tj ET
+BT /F1 10 Tf 48 480 Td (keys, tokens, passwords and authorization headers.) Tj ET
+BT /F2 12 Tf 48 456 Td (8. Recovery and limitations) Tj ET
+BT /F1 10 Tf 48 429 Td (For an image regression, restore both previously verified image tags in Git and let Argo) Tj ET
+BT /F1 10 Tf 48 415 Td (reconcile. A rollout undo alone can be overwritten by self-healing. Schema changes require) Tj ET
+BT /F1 10 Tf 48 401 Td (separate migration and backup review.) Tj ET
+BT /F1 10 Tf 48 377 Td (Use sqlite3's backup API and integrity_check rather than copying a running database file.) Tj ET
+BT /F1 10 Tf 48 363 Td (Preserve a backup outside the PVC. For restore, suspend automated sync/self-healing, stop the) Tj ET
+BT /F1 10 Tf 48 349 Td (backend completely, restore through a maintenance Pod with the correct ownership, remove that) Tj ET
+BT /F1 10 Tf 48 335 Td (Pod, restart and verify CRUD before resuming automation.) Tj ET
+BT /F1 10 Tf 48 311 Td (The deployment is an HTTP classroom demonstration, not a production service. It has no) Tj ET
+BT /F1 10 Tf 48 297 Td (authentication, no high availability, one SQLite writer instance and a brief Recreate outage.) Tj ET
+BT /F1 10 Tf 48 283 Td (Local PV operation additionally depends on one Worker. Existing Helm, Calico, MetalLB, Ingress) Tj ET
+BT /F1 10 Tf 48 269 Td (and unrelated projects are retained.) Tj ET
+BT /F2 12 Tf 48 245 Td (9. Demonstration and reproduction) Tj ET
+BT /F1 10 Tf 48 218 Td (During a five-minute demonstration, push a prepared frontend text change, demonstrate CRUD) Tj ET
+BT /F1 10 Tf 48 204 Td (while CI runs, show the two published images and bot commit, observe automatic Argo) Tj ET
+BT /F1 10 Tf 48 190 Td (synchronization, then refresh the browser and confirm existing data. Use a previous successful) Tj ET
+BT /F1 10 Tf 48 176 Td (run only as clearly identified fallback evidence.) Tj ET
+BT /F1 10 Tf 48 152 Td (Detailed environment-specific commands are in docs/deployment.md. The timed script and) Tj ET
+BT /F1 10 Tf 48 138 Td (evidence checklist are in docs/demo.md. Complete the pending verification evidence before) Tj ET
+BT /F1 10 Tf 48 124 Td (exporting a final submission PDF.) Tj ET
+BT /F1 8 Tf 48 30 Td (Board App | 2026-11-06 | Page 3 of 4) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 753 >>
+stream
+BT /F2 8 Tf 48 813 Td (IMPLEMENTATION DRAFT - LIVE DEPLOYMENT NOT VERIFIED) Tj ET
+BT /F2 12 Tf 48 775 Td (10. Official references) Tj ET
+BT /F1 10 Tf 48 748 Td (- https://docs.github.com/en/actions/concepts/security/github_token) Tj ET
+BT /F1 10 Tf 48 734 Td (- https://docs.docker.com/build/ci/github-actions/) Tj ET
+BT /F1 10 Tf 48 720 Td (- https://argo-cd.readthedocs.io/en/stable/operator-manual/installation/) Tj ET
+BT /F1 10 Tf 48 706 Td (- https://github.com/argoproj/argo-cd/releases/tag/v3.4.13) Tj ET
+BT /F1 10 Tf 48 692 Td (- https://kubernetes.io/docs/concepts/storage/volumes/#local) Tj ET
+BT /F1 10 Tf 48 678 Td (- https://docs.djangoproject.com/en/5.2/howto/csrf/) Tj ET
+BT /F1 8 Tf 48 30 Td (Board App | 2026-11-06 | Page 4 of 4) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000141 00000 n 
+0000000211 00000 n 
+0000000286 00000 n 
+0000004493 00000 n 
+0000004629 00000 n 
+0000009335 00000 n 
+0000009471 00000 n 
+0000013704 00000 n 
+0000013841 00000 n 
+0000014645 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+14783
+%%EOF

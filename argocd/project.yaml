@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: board-app
+  namespace: argocd
+spec:
+  description: Board application only; infrastructure and persistent storage are bootstrapped separately.
+  sourceRepos:
+    - https://github.com/KSG44/board-app.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: board-app
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: networking.k8s.io
+      kind: Ingress

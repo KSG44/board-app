@@ -1,0 +1,47 @@
+# Apply only after replacing REPLACE_WITH_VERIFIED_WORKER_HOSTNAME and
+# preparing /var/lib/board-app/sqlite on that worker (owner 10001:10001).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: board-app-local
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: board-app-sqlite
+  labels:
+    storage: board-app-sqlite
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: board-app-local
+  local:
+    path: /var/lib/board-app/sqlite
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values: [REPLACE_WITH_VERIFIED_WORKER_HOSTNAME]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: board-app-sqlite
+  namespace: board-app
+spec:
+  storageClassName: board-app-local
+  accessModes: [ReadWriteOnce]
+  selector:
+    matchLabels:
+      storage: board-app-sqlite
+  resources:
+    requests:
+      storage: 1Gi

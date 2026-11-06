@@ -114,20 +114,48 @@ python3.12 -m venv .venv
 .venv/bin/python backend/manage.py test posts
 ```
 
-## 다음 단계의 Kubernetes 설계
+## Kubernetes와 CI/CD
 
-이번 단계에서는 Kubernetes 매니페스트와 실제 배포, GitHub Actions, Argo CD를 구현하지 않습니다. 다음 조건으로 현재 이미지를 재사용할 수 있습니다.
+Kubernetes 매니페스트, GitHub Actions 워크플로와 Argo CD 설정을 추가했습니다. **실제 VM 배포와 이미지 업로드는 아직 검증하지 않았습니다.** 기존 CRUD 코드와 Compose 동작을 재사용합니다.
+
+- 저장소: [KSG44/board-app](https://github.com/KSG44/board-app).
+- 공개 이미지: `gon22/board-app-frontend`, `gon22/board-app-backend`.
+- main push → Django 테스트 → 이미지 2개 업로드 → Git 이미지 태그 갱신 → Argo CD 자동 동기화.
+- 배포 버전은 `sha-<전체 소스 SHA>`이며 `latest`를 사용하지 않습니다.
+- [환경별 배포 절차와 장애 복구](docs/deployment.md), [5분 시연](docs/demo.md), [보고서 초안](docs/report.md), [PDF 초안](docs/report.pdf)을 확인하세요.
+- [Push 전 변경 범위](docs/push-review.md)를 먼저 검토합니다. 현재 단계에서는 원격 변경과 VM 배포를 수행하지 않습니다.
+
+```mermaid
+flowchart LR
+    Browser[Windows 브라우저] --> Tunnel[SSH 터널]
+    Tunnel --> Ingress[기존 NGINX Ingress]
+    Ingress --> Frontend[frontend Service / NGINX Deployment]
+    Frontend --> Backend[backend Service / Django Deployment]
+    Backend --> PVC[PVC / SQLite]
+    GitHub[main push] --> CI[GitHub Actions]
+    CI --> Hub[Docker Hub 이미지 2개]
+    CI --> Tags[Git 이미지 태그 갱신]
+    Tags --> Argo[Argo CD]
+    Argo --> Frontend
+    Argo --> Backend
+```
+
+배포 시 다음 조건을 유지합니다.
 
 - 프론트엔드: 별도 Deployment와 Service(80), NGINX 제공.
 - 백엔드: 별도 Deployment와 `backend` 이름의 Service(8000), **replicas: 1**, Gunicorn worker 1개 유지. 현재 NGINX의 `backend:8000` 주소를 그대로 사용합니다.
 - 백엔드 PVC를 `/data`에 마운트하고 `DATABASE_PATH=/data/db.sqlite3`을 유지합니다. SQLite 파일뿐 아니라 저널 파일도 같은 PVC에 기록합니다.
 - 업데이트 전략은 **Recreate**를 사용해 롤링 업데이트 중 SQLite를 사용하는 파드가 겹치지 않게 합니다.
-- 컨테이너 사용자 UID는 10001입니다. PVC에 쓰기 권한을 주도록 Pod의 `runAsUser`/`fsGroup`과 스토리지 드라이버의 권한 지원을 확인해야 합니다. Compose는 이미지의 `/data` 소유권을 새 named volume에 복사합니다.
+- 백엔드 컨테이너 사용자 UID는 10001입니다. PVC에 쓰기 권한을 주도록 Pod의 `runAsUser`/`fsGroup`과 스토리지 드라이버의 권한 지원을 확인해야 합니다. Compose는 이미지의 `/data` 소유권을 새 named volume에 복사합니다.
 - VirtualBox 3노드 환경에서는 PVC의 StorageClass와 노드 이동 시 데이터 접근 가능 여부를 확인합니다. 단일 노드에 묶인 로컬 볼륨은 노드 장애 시 자동으로 다른 노드에서 사용할 수 없습니다.
 - `DJANGO_ALLOWED_HOSTS`에 실제 서비스 도메인/IP와 상태 확인 주소를 명시합니다. 외부 HTTPS를 도입하면 프록시와 CSRF의 HTTPS 설정도 맞춰야 합니다.
 - `DJANGO_SECRET_KEY`는 환경 변수로 주입할 수 있습니다. 미설정 시 프로세스 시작 시 임시 키를 생성합니다. 현재 세션·로그인을 사용하지 않으며, 이후 서명 데이터나 인증을 추가하면 고정된 키를 Secret으로 주입해야 합니다.
 
 SQLite를 공유하는 백엔드 다중 Replica 확장은 이번 설계 대상이 아닙니다.
+
+`k8s/app`만 Argo CD가 감시합니다. Namespace·스토리지·Secret은 먼저 별도로 준비합니다. 스토리지는 `k8s/bootstrap/dynamic` 또는 `local` 중 검증한 하나만 적용하며, placeholder가 남은 설정을 배포하지 않습니다. 처음에는 이미지 태그가 `unconfigured`이므로 CI 게시 또는 수동 최초 게시 후 실제 SHA 태그로 변경해야 합니다.
+
+GitHub 설정에는 Variable `DOCKERHUB_USERNAME=gon22`와 Secret `DOCKERHUB_TOKEN`이 필요합니다. 실제 토큰·Django 키·kubeconfig를 저장소에 넣지 않습니다. Kubernetes 1.29와 Argo CD v3.4.13 조합은 실제 VM 검증을 통과해야 하며, 실패 시 기존 인프라를 변경하지 않고 중단합니다.
 
 ## 구현 참고
 
@@ -135,7 +163,7 @@ SQLite를 공유하는 백엔드 다중 Replica 확장은 이번 설계 대상�
 - [Django 5.2 SQLite 공식 문서](https://docs.djangoproject.com/en/5.2/ref/databases/#sqlite-notes)
 - [Gunicorn 공식 실행 문서](https://gunicorn.org/run/)
 
-## 이번 작업의 검증 결과
+## 기존 CRUD 단계의 검증 기록
 
 - Docker Compose로 프론트엔드·백엔드 이미지 빌드 및 기동 성공, 백엔드 healthcheck 정상.
 - Python 3.12 / Django 5.2.17 / Gunicorn 26.2.0 확인.
@@ -147,4 +175,4 @@ SQLite를 공유하는 백엔드 다중 Replica 확장은 이번 설계 대상�
 - Semgrep 로컬 규칙 5개(CSRF 면제, eval, innerHTML, shell 실행, DEBUG 설정)로 Python/JavaScript 12개 파일 검사: 탐지 없음. 전체 보안 감사나 외부 규칙 모음 검사는 수행하지 않았습니다.
 - 실제 브라우저에서 클릭하는 수동 UI 검증은 수행하지 않았습니다.
 
-Kubernetes 실제 배포와 CI/CD 구성은 후속 작업으로 남겨두었습니다.
+이 기록의 Compose/HTTP/볼륨 검증은 이전 CRUD 단계의 결과입니다. 최신 구현에서 실제 수행한 검사는 [검증 기록](docs/verification.md)에 별도로 기록합니다. VM 스토리지·NAT·Argo 호환성·자동 배포 E2E와 최종 보고서 증거 확보는 후속 환경 검증으로 남아 있습니다.
