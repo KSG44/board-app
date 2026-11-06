@@ -1,0 +1,26 @@
+name: board-app
+services:
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_PATH: /data/db.sqlite3
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend,frontend
+    volumes:
+      - sqlite-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  sqlite-data:
