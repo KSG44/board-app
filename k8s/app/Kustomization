@@ -12,12 +12,12 @@
     {
       "name": "board-app-backend",
       "newName": "gon22/board-app-backend",
-      "newTag": "sha-4346c9843565a03f2124178c395320558933ffb6"
+      "newTag": "sha-9b9fb83ee840327c5cd3c5d887be9740c8869581"
     },
     {
       "name": "board-app-frontend",
       "newName": "gon22/board-app-frontend",
-      "newTag": "sha-4346c9843565a03f2124178c395320558933ffb6"
+      "newTag": "sha-9b9fb83ee840327c5cd3c5d887be9740c8869581"
     }
   ]
 }
