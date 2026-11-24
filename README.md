@@ -26,7 +26,7 @@ Django 기반 REST API로 게시글 CRUD 기능을 구현하고, Docker와 Kuber
 board-app/
 ├── .github/
 │   └── workflows/       # GitHub Actions
-├── argocd/              # Argo CD 설정
+├── argocd/              # Argo CD 설치, Application, AppProject
 ├── backend/
 │   ├── Dockerfile
 │   ├── requirements.txt
@@ -39,9 +39,16 @@ board-app/
 │   ├── index.html
 │   ├── style.css
 │   └── app.js
-├── k8s/                 # Kubernetes 리소스
-├── scripts/             # 테스트 및 설정 스크립트
-├── docs/                # 프로젝트 문서
+├── k8s/
+│   ├── app/             # 애플리케이션 및 이미지 태그
+│   └── bootstrap/       # 네임스페이스와 SQLite용 Local PV/PVC
+├── scripts/             # Kubernetes Secret 생성 스크립트
 ├── compose.yaml
 └── README.md
 ```
+
+## 자동 배포
+
+`main`에 코드가 Push되거나 워크플로를 수동으로 실행하면 Django 테스트와 설정 검사, Kustomize 매니페스트 생성을 수행합니다. `main`에서 검사를 통과하면 GitHub Actions가 프론트엔드와 백엔드 이미지를 같은 Git SHA 태그로 Docker Hub에 게시합니다.
+
+두 이미지가 모두 게시되고 배포할 커밋이 유효하면, 워크플로가 `k8s/app/Kustomization`의 두 이미지 태그를 한 커밋으로 갱신합니다. Argo CD가 `main`을 감시해 변경을 동기화하며, SQLite 데이터는 Local PV/PVC에 저장됩니다.
