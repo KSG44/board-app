@@ -1,10 +1,10 @@
-# Board App
+# 클라우드네이티브와운영기술 프로젝트 (과제)
 
-클라우드 네이티브 수업의 기말 프로젝트로 제작한 간단한 웹 게시판입니다.
+웹 게시판 CRUD
 
 Django 기반 REST API로 게시글 CRUD 기능을 구현하고, Docker와 Kubernetes를 이용해 프론트엔드와 백엔드를 분리하여 배포했습니다.
 
-## 기술 스택
+## 사용한 기술 모음
 
 - **Frontend:** HTML, CSS, JavaScript, NGINX
 - **Backend:** Python, Django, Gunicorn
@@ -12,13 +12,17 @@ Django 기반 REST API로 게시글 CRUD 기능을 구현하고, Docker와 Kuber
 - **Infrastructure:** Docker, Kubernetes, NGINX Ingress, MetalLB
 - **CI/CD:** GitHub Actions, Docker Hub, Argo CD
 
+## 프로젝트 목표
+
+- 프론트엔드와 백엔드가 분리된 게시판 서비스 개발, 각각을 독립된 서비스로 구성하고, 서로 다른 컨테이너 및 Kubernetes Deployment로 배포
+- Git 기반 CI/CD 파이프라인 구성
+- 모니터링 기능 구현
+- 서버리스 함수 (AWS Lambda 등) 를 활용한 추가 기능 구현
+
 ## 구현 기능
 
-- 게시글 작성, 조회, 수정, 삭제 (CRUD)
-- Docker 기반 프론트엔드·백엔드 컨테이너 분리
-- Kubernetes Deployment 및 Service 구성
-- PV/PVC를 이용한 데이터 영속성
-- GitHub Actions와 Argo CD를 이용한 자동 배포
+- 프론트엔드와 백엔드가 분리된 게시판 서비스 개발, 각각을 독립된 서비스로 구성하고, 서로 다른 컨테이너 및 Kubernetes Deployment로 배포
+- Git 기반 CI/CD 파이프라인 구성
 
 ## 프로젝트 구조
 
@@ -46,9 +50,3 @@ board-app/
 ├── compose.yaml
 └── README.md
 ```
-
-## 자동 배포
-
-`main`에 코드가 Push되거나 워크플로를 수동으로 실행하면 Django 테스트와 설정 검사, Kustomize 매니페스트 생성을 수행합니다. `main`에서 검사를 통과하면 GitHub Actions가 프론트엔드와 백엔드 이미지를 같은 Git SHA 태그로 Docker Hub에 게시합니다.
-
-두 이미지가 모두 게시되고 배포할 커밋이 유효하면, 워크플로가 `k8s/app/Kustomization`의 두 이미지 태그를 한 커밋으로 갱신합니다. Argo CD가 `main`을 감시해 변경을 동기화하며, SQLite 데이터는 Local PV/PVC에 저장됩니다.
